@@ -27,6 +27,9 @@ export function useClock() {
     minutes: time.getMinutes(),
     seconds: time.getSeconds(),
     day: time.getDay(),
-    today: days[time.getDay()]
+    today: days[time.getDay()],
+    dateToday: time.toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    }),
   };
 }

@@ -2,34 +2,23 @@ import {
     useEffect,
     useContext
 } from 'react'
-
 import '@styles/main.css'
-
 import { Helmet } from 'react-helmet-async'
 import { Route, Routes, Navigate } from 'react-router-dom'
 import { AppContext } from '@context/AppContext'
 import { useNavigate } from "react-router-dom"
-
 import LoadingLayout from '@layouts/LoadingLayout'
 import QueueScreenLayout from '@layouts/QueueScreenLayout'
-
 import TransactionWindow from '@pages/new-transaction/TransactionWindow'
-
 import QueueLogsPage from '@pages/main/QueueLogsPage'
-
 import QueueDisplayV2 from '@pages/QueueDisplayV2'
-
 import LoginLayout from './layouts/LoginLayout'
-
-import ConditionalRenderingLayout from '@layouts/ConditionalRenderingLayout'
-
 import SettingsLayout from '@layouts/SettingsLayout'
-
 import FrontDeskLayout from './layouts/FrontDeskLayout'
 import ClerkLayout from './layouts/ClerkLayout'
 import ClerkDashboard from './layouts/clerk/ClerkDashboard'
-
 import ProfileSettings from '@pages/main/settings/ProfileSettings'
+import EnrollmentScreen from './pages/enrollment/EnrollmentSreen'
 
 const App = (): React.ReactElement => {
 
@@ -123,6 +112,10 @@ const App = (): React.ReactElement => {
                     <Route path="company/:companyId/department" element={<FrontDeskLayout />} />
                     <Route path="company/:companyId/department/:departmentId/concerns" element={<FrontDeskLayout />} />
                     <Route path="company/:companyId/department/:departmentId/concerns/:concernId/windows" element={<TransactionWindow />} />
+                </Route>
+
+                <Route path='/asqueue/enrollment' >
+                    <Route path='' element={<EnrollmentScreen />} />
                 </Route>
 
                 <Route path='/asqueue/windows' element={<QueueScreenLayout />} >

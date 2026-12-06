@@ -84,7 +84,7 @@ const TopNav: React.FC<any> = (): React.ReactElement => {
       {/* Left — office label */}
       <div className="flex items-center gap-1.5 text-[13px] text-black">
         <Building />
-        <span className="font-bold">Registrar Office</span>
+        <span className="font-bold">{user?.user?.department?.name}</span>
       </div>
 
       {/* Spacer */}

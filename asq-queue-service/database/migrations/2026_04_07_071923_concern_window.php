@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         //
-         Schema::create('concern_window', function (Blueprint $table) {
+        Schema::create('concern_window', function (Blueprint $table) {
             $table->id();
             $table->foreignId('window_id')->constrained('windows')->cascadeOnDelete();
             $table->foreignId('concern_id')->constrained('concerns')->cascadeOnDelete();

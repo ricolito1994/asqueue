@@ -50,8 +50,11 @@ class RecallQueueNumberEvent implements ShouldBroadcast, ShouldQueue
 
     public function broadcastWith () : array 
     {
+        $clientNumber = $this->params['queue_number'];
+        $window = $this->params['window']['name'];
+        $customer = isset($this->params['enrollment_detail']) ? $this->params['enrollment_detail'] : $clientNumber;
         return [
-            'message' => "Customer number {$this->params['queue_number']} please proceed to {$this->params['window']['name']}",
+            'message' => "Customer {$customer} please proceed to {$window}",
             'data' => $this->params
         ];
     }

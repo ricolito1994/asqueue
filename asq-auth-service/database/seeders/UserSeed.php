@@ -127,12 +127,23 @@ class UserSeed extends Seeder
             'company_id' => 1,
             'department_id' => 3
         ],
-         [
+        [
             'firstname' => 'Accounting',
             'lastname' => 'Clerk 3',
             'password' => 'accounting3',
             'email' => 'accounting3@jblfmu.edu.ph',
             'username' => 'accounting3',
+            'designation' => 'clerk',
+            'title' => 'accounting clerk',
+            'company_id' => 1,
+            'department_id' => 3
+        ],
+        [
+            'firstname' => 'Accounting',
+            'lastname' => 'Clerk 4',
+            'password' => 'accounting4',
+            'email' => 'accounting4@jblfmu.edu.ph',
+            'username' => 'accounting4',
             'designation' => 'clerk',
             'title' => 'accounting clerk',
             'company_id' => 1,
@@ -165,7 +176,7 @@ class UserSeed extends Seeder
             'firstname' => 'Guidance',
             'lastname' => 'Guidance Clerk 2',
             'password' => 'guidance2',
-            'email' => 'guidance1@jblfmu.edu.ph',
+            'email' => 'guidance2@jblfmu.edu.ph',
             'username' => 'guidance2',
             'designation' => 'clerk',
             'title' => 'guidance clerk',
@@ -198,7 +209,7 @@ class UserSeed extends Seeder
         [
             'firstname' => 'Clinic',
             'lastname' => 'Clinic 2',
-            'password' => 'clinic1',
+            'password' => 'clinic2',
             'email' => 'clinic2@jblfmu.edu.ph',
             'username' => 'clinic2',
             'designation' => 'clerk',

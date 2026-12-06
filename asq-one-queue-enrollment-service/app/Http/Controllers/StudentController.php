@@ -2,66 +2,126 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\College;
-use App\Models\Course;
-use App\Models\EnrollmentStep;
-use App\Models\SchoolYear;
-use App\Models\Semester;
-use App\Models\Student;
-use App\Http\Resources\StudentResource;
 use App\Http\Requests\StudentEnrollmentNumberRequest;
 use App\Http\Requests\StudentRequest;
-use Illuminate\Support\Facades\DB;
+use App\Http\Resources\StudentResource;
+use App\Http\Services\QueueService;
+use App\Models\EnrollmentStep;
+use App\Models\Semester;
+use App\Models\Student;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Throwable;
 
 class StudentController extends Controller
 {
+    public function __construct(
+        protected readonly QueueService $queueService
+    )
+    {
+    }
+
     public function index(StudentRequest $request): AnonymousResourceCollection|JsonResponse
     {
         try {
-            $students = Student::filter($request->validated())
-                ->paginate(10);
+            $students = Student::filter($request->validated())->paginate(10);
+
             return StudentResource::collection($students);
         } catch (Throwable $e) {
             return $this->processException($e);
         }
     }
 
-    public function create(StudentRequest $request): StudentResource|JsonResponse
+    public function nextStep(Student $student, Request $request): JsonResponse|Response
     {
         try {
-            $existingStudent = Student::query()
-                ->where(Arr::only($request->validated(), Student::COMPOSITE_ATTRIBUTE))
-                ->exists();
+            $nextStep = DB::transaction(function() use ($request, $student) {
+                $currentDepartmentId = $request->input('current_department_id');
+                $courseId = $student->course_id;
+                $collegeId = $student->college_id;
+                $yearLevelId = $student->year_level_id;
+                
+                $flow = EnrollmentStep::query()
+                    ->where('course_id', $courseId)
+                    ->where('college_id', $collegeId)
+                    ->where('year_level_id', $yearLevelId)
+                    ->lockForUpdate();
+                
+                $currentStep = (clone $flow)->where('department_id', $currentDepartmentId)
+                    ->first();
+                
+                $nextStep = (clone $flow)->where('step', '>', $currentStep->step)
+                    ->first();
 
-            if ($existingStudent) {
-                return response()->json([
-                    "message" => "This student already exists. Are you sure you want to add this student?"
-                ]);
-            }
+                if (! $nextStep) {
+                    return;
+                }
+                
+                $student->currentStep($nextStep->step, $nextStep->id)->save();
+                
+                return $nextStep;
+            });
 
-            return new StudentResource(
-                $this->createStudent($request->validated())
-            );
+            return response()->json($nextStep?->department_id);
         } catch (Throwable $e) {
             return $this->processException($e);
         }
     }
 
+    /**
+     * Returns the existing student (200) or creates a new one (201).
+     */
+    public function create(StudentRequest $request): JsonResponse|Response
+    {
+        try {
+            $student = $this->findOrCreateStudent($request->validated());
+
+            $activeStep = $student->activeStep;
+
+            $this->queueService->transactionCreate($request->merge([
+                'company_id'                => $student->course->company_id,
+                'department_id'             => $activeStep->department_id,
+                'window_id'                 => $activeStep->specific_window_id ?? null,
+                'student_enrollment_number' => $student->student_enrollment_number,
+                'student_enrollment_id'     => $student->id,
+                'enrollment_detail'         => $student->enrollment_detail,
+                'is_enrollment'             => true,
+            ]));
+
+            return (new StudentResource($student))
+                ->response()
+                ->setStatusCode($student->wasRecentlyCreated ? 201 : 200);
+        } catch (ValidationException $e) {
+            throw $e; // let Laravel return a normal 422
+        } catch (Throwable $e) {
+            return $this->processException($e);
+        }
+    }
+
+    /**
+     * Kept so existing routes don't break. Same behavior as create().
+     */
+    public function createConfirm(StudentRequest $request): StudentResource|JsonResponse
+    {
+        return new StudentResource($this->create($request));
+    }
+
     public function findStudent(StudentRequest $request): StudentResource|JsonResponse
     {
         try {
-            $request = $request->validated();
+            $identity = Arr::only(
+                $this->normalizeIdentity($request->validated()),
+                Student::COMPOSITE_ATTRIBUTE
+            );
 
-            $condition = Arr::only($request, Student::COMPOSITE_ATTRIBUTE);
-
-            $student = $this->queryStudent($condition);
-
-            return new StudentResource($student);
+            return new StudentResource($this->queryStudent($identity));
         } catch (Throwable $e) {
             return $this->processException($e);
         }
@@ -70,27 +130,56 @@ class StudentController extends Controller
     public function findByEnrollmentNumber(StudentEnrollmentNumberRequest $request): StudentResource|JsonResponse
     {
         try {
-            $request = $request->validated();
-
             $condition = [
-                'student_enrollment_number' => $request['student_enrollment_number']
+                'student_enrollment_number' => $request->validated('student_enrollment_number'),
             ];
 
-            $student = $this->queryStudent($condition);
-
-            return new StudentResource($student);
+            return new StudentResource($this->queryStudent($condition));
         } catch (Throwable $e) {
             return $this->processException($e);
         }
     }
 
-    public function createConfirm(StudentRequest $request): StudentResource|JsonResponse
+    public function continueEnrollment(
+        Request $request, 
+        Student $student, 
+        EnrollmentStep $step
+    ): JsonResponse|Response
     {
         try {
-            return new StudentResource(
-                $this->createStudent($request->validated())
-            );
+            $student->currentStep($step->step, $step->id)->save();
+
+            $this->queueService->transactionCreate($request->merge([
+                'company_id'                => $student->course->company_id,
+                'department_id'             => $step->department_id,
+                'window_id'                 => $step->specific_window_id ?? null,
+                'student_enrollment_number' => $student->student_enrollment_number,
+                'student_enrollment_id'     => $student->id,
+                'enrollment_detail'         => $student->enrollment_detail,
+                'is_enrollment'             => true,
+            ]));
+
+            return response()->json([
+                'message' => "Continued successfully on step {$step->step}. Please proceed now."
+            ]);
+
         } catch (Throwable $e) {
+            return $this->processException($e);
+        }
+    }
+
+    public function doneEnrollment(Student $student): JsonResponse|Response
+    {
+        try {
+            $lastStep = EnrollmentStep::query()
+                ->where('college_id', $student->college_id)
+                ->where('year_level_id', $student->year_level_id)
+                ->where('school_year_id', $student->school_year_id)
+                #->where('semester_id', $student->semester_id)
+                ->max('step');
+            $student->doneEnrollment($lastStep);
+            return response()->json("Success!");
+        } catch (Exception $e) {
             return $this->processException($e);
         }
     }
@@ -98,60 +187,103 @@ class StudentController extends Controller
     private function queryStudent(array $condition): Student
     {
         return Student::query()
-            ->with([
-                'course', 
-                'college', 
-                'yearLevel', 
-                'schoolYear', 
-                'semester'
-            ])
+            ->with(['course', 'college', 'yearLevel', 'schoolYear', 'semester', 'activeStep'])
             ->where($condition)
             ->firstOrFail();
     }
 
-    private function createStudent(array $request): Student
+    private function findOrCreateStudent(array $data): Student
     {
-        return DB::transaction(function() use ($request) {
-            $attributes = Student::COMPOSITE_ATTRIBUTE;
-            
-            $identity = Arr::only($request, $attributes);
+        $data = $this->normalizeIdentity($data);
 
-            $student = Student::where($identity)->lockForUpdate()->first() ?? 
-                new Student($request);
+        try {
+            return $this->findOrCreateInTransaction($data);
+        } catch (UniqueConstraintViolationException) {
+            // Another request created the same student at the same moment.
+            // Try once more; this time we'll find it.
+            return $this->findOrCreateInTransaction($data);
+        }
+    }
 
-            if (! $student->exists) {
-                $student->loadMissing('yearLevel');
+    private function findOrCreateInTransaction(array $data): Student
+    {
+        return DB::transaction(function () use ($data) {
+            $identity = Arr::only($data, Student::COMPOSITE_ATTRIBUTE);
 
-                $enrollmentStepCondition = [
-                    'college_id'    => $student['college_id'],
-                    'course_id'     => $student['course_id'],
-                    'year_level_id' => $student['year_level_id'],
-                ];
-
-                /** enrollment step for transferees */
-                if ($student->is_transfer_student && $student->yearLevel?->year_level > 1) {
-                    $enrollmentStepCondition[] = [
-                        'is_also_for_tansfer_students' => $student->is_transfer_student
-                    ];
-                }
-
-                $enrollmentStep = EnrollmentStep::query()
-                    ->select('step', 'id')
-                    ->where($enrollmentStepCondition)
-                    ->first();
-
-                $student->expires_at = now();
-
-                abort_if(! $enrollmentStep, 422, 'No enrollment step configured for this college, course and year level.');
-
-                $student->currentStep($enrollmentStep->step, $enrollmentStep->id)->save();
+            $student = Student::withTrashed()
+                ->where($identity)
+                ->lockForUpdate()
+                ->first();
+                
+            if ($student) {
+                abort (409, "Student already exists do you still want to add this student?");
             }
+
+            if ($student?->trashed()) {
+                $student->restore();
+            }
+
+            $student ??= $this->makeNewStudent($data);
 
             if (! $student->student_enrollment_number) {
                 $student->assignEnrollmentNumber()->save();
             }
 
-            return $student;
-        });
+            return $student->load(['course', 'college', 'yearLevel', 'schoolYear', 'semester']);
+        }, 3);
+    }
+
+    private function makeNewStudent(array $data): Student
+    {
+        $student = new Student($data);
+
+        $isTransferee = $student->is_transfer_student
+            && $student->yearLevel?->year_level > 1;
+
+        $step = EnrollmentStep::query()
+            ->select('id', 'step')
+            ->where('college_id', $student->college_id)
+            ->where('course_id', $student->course_id)
+            ->when(
+                $isTransferee,
+                fn ($q) => $q->where('is_also_for_transfer_students', true),
+                fn ($q) => $q->where('year_level_id', $student->year_level_id),
+            )
+            ->orderBy('step')
+            ->first();
+
+        if (! $step) {
+            throw ValidationException::withMessages([
+                'course_id' => 'No enrollment step is configured for this course.',
+            ]);
+        }
+
+        $expiry = $student->semester->enrollment_end_at;
+
+        $student->expires_at = $expiry;
+
+        $student->currentStep($step->step, $step->id)->save();
+
+        return $student;
+    }
+
+    private function normalizeIdentity(array $data): array
+    {
+        foreach (['lastname', 'firstname', 'middlename'] as $field) {
+            $data[$field] = trim((string) ($data[$field] ?? ''));
+        }
+
+        $data['is_transfer_student'] = filter_var(
+            $data['is_transfer_student'] ?? false,
+            FILTER_VALIDATE_BOOLEAN
+        );
+
+        $missing = array_diff(Student::COMPOSITE_ATTRIBUTE, array_keys($data));
+
+        if ($missing) {
+            throw new InvalidArgumentException('Missing fields: ' . implode(', ', $missing));
+        }
+
+        return $data;
     }
 }

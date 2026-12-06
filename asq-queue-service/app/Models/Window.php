@@ -2,29 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Window extends Model
 {
     use SoftDeletes;
+
     //
     protected $table = 'windows';
 
     protected $fillable = [
         'name',
-        'description', 
+        'description',
         'company_id',
         'department_id',
         'assigned_to',
-        'logo'
+        'logo',
     ];
 
-    public function transactions(): HasMany 
+    public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
@@ -34,16 +35,16 @@ class Window extends Model
         return $this->hasMany(QueueSession::class);
     }
 
-    public function concerns (): BelongsToMany
+    public function concerns(): BelongsToMany
     {
         return $this->belongsToMany(Concern::class, 'concern_window')
             ->withPivot([
-                'start_date', 
+                'start_date',
                 'end_date',
             ]);
     }
 
-    public function scopeFilter(Builder $query, Request $request): Builder 
+    public function scopeFilter(Builder $query, Request $request): Builder
     {
         // formulate query filter logic here
         return $query
@@ -59,6 +60,4 @@ class Window extends Model
                 });
             });
     }
-
-
 }

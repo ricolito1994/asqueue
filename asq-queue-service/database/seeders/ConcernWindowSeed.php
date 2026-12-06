@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\ConcernWindow;
+use Illuminate\Database\Seeder;
 
 class ConcernWindowSeed extends Seeder
 {
@@ -130,6 +129,14 @@ class ConcernWindowSeed extends Seeder
                 'window_id' => 7,
                 'concern_id' => 15,
             ],
+            [
+                'window_id' => 7,
+                'concern_id' => 16,
+            ],
+            [
+                'window_id' => 7,
+                'concern_id' => 17,
+            ],
             // accounting w2
             [
                 'window_id' => 8,
@@ -141,7 +148,15 @@ class ConcernWindowSeed extends Seeder
             ],
             [
                 'window_id' => 8,
+                'concern_id' => 15,
+            ],
+            [
+                'window_id' => 8,
                 'concern_id' => 16,
+            ],
+            [
+                'window_id' => 8,
+                'concern_id' => 17,
             ],
             // accounting w3
             [
@@ -154,12 +169,92 @@ class ConcernWindowSeed extends Seeder
             ],
             [
                 'window_id' => 9,
+                'concern_id' => 15,
+            ],
+            [
+                'window_id' => 9,
+                'concern_id' => 16,
+            ],
+            [
+                'window_id' => 9,
                 'concern_id' => 17,
+            ],
+            // guidance window 1
+            [
+                'window_id' => 11,
+                'concern_id' => 18,
+            ],
+            [
+                'window_id' => 11,
+                'concern_id' => 19,
+            ],
+            // guidance window 2
+            [
+                'window_id' => 12,
+                'concern_id' => 18,
+            ],
+            [
+                'window_id' => 12,
+                'concern_id' => 19,
+            ],
+            // clinic window 1
+            [
+                'window_id' => 13,
+                'concern_id' => 20,
+            ],
+            [
+                'window_id' => 13,
+                'concern_id' => 21,
+            ],
+            // clinic window 2
+            [
+                'window_id' => 14,
+                'concern_id' => 20,
+            ],
+            [
+                'window_id' => 14,
+                'concern_id' => 21,
+            ],
+            // nrotc window 1
+            [
+                'window_id' => 15,
+                'concern_id' => 22,
+            ],
+            [
+                'window_id' => 15,
+                'concern_id' => 23,
+            ],
+            // nrotc window 2
+            [
+                'window_id' => 16,
+                'concern_id' => 22,
+            ],
+            [
+                'window_id' => 16,
+                'concern_id' => 23,
+            ],
+            // mis window 1
+            [
+                'window_id' => 17,
+                'concern_id' => 24,
+            ],
+            [
+                'window_id' => 17,
+                'concern_id' => 25,
+            ],
+            // mis window 2
+            [
+                'window_id' => 18,
+                'concern_id' => 24,
+            ],
+            [
+                'window_id' => 18,
+                'concern_id' => 25,
             ],
         ];
 
-        foreach ($concernWindowData as $concernWindow):
+        foreach ($concernWindowData as $concernWindow) {
             ConcernWindow::create($concernWindow);
-        endforeach;
+        }
     }
 }

@@ -90,4 +90,34 @@ class StudentService extends BaseService
             ]
         ]);
     }
+
+    public function continueEnrollment(Request $request, int $studentId, int $stepId): mixed
+    {
+        return $this->asyncRequest([
+            [
+                'method' => 'PATCH',
+                'url' => self::ASQ_ONE_QUEUE_SERVICE . "/student/continue-enrollment/{$studentId}/{$stepId}",
+                'headers' => [
+                    'Authorization' => "Bearer {$request->bearerToken()}",
+                    'Accept'        => 'application/json',
+                ],
+                'options' => $request->all()
+            ]
+        ]);
+    }
+
+    public function doneEnrollment(Request $request, int $studentId): mixed
+    {
+        return $this->asyncRequest([
+            [
+                'method' => 'PATCH',
+                'url' => self::ASQ_ONE_QUEUE_SERVICE . "/student/done-enrollment/{$studentId}",
+                'headers' => [
+                    'Authorization' => "Bearer {$request->bearerToken()}",
+                    'Accept'        => 'application/json',
+                ],
+                'options' => $request->all()
+            ]
+        ]);
+    }
 }

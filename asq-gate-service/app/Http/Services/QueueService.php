@@ -50,12 +50,12 @@ class QueueService extends BaseService
         ]);
     }
 
-    public function transactionProcessQueueNumber(Request $request):mixed
+    public function transactionProcessQueueNumber(Request $request, int $queueNumber):mixed
     {
         return $this->asyncRequest([
             [
                 'method' => 'POST',
-                'url' => self::ASQ_T_QUEUE_BASE_URL . "/process",
+                'url' => self::ASQ_T_QUEUE_BASE_URL . "/process/{$queueNumber}",
                 'headers' => [
                     'Authorization' => "Bearer {$request->bearerToken()}"
                 ],
@@ -70,6 +70,20 @@ class QueueService extends BaseService
             [
                 'method' => 'GET',
                 'url' => self::ASQ_T_QUEUE_BASE_URL . "/recall/{$queueNumber}",
+                'headers' => [
+                    'Authorization' => "Bearer {$request->bearerToken()}"
+                ],
+                'options' => $request->all()
+            ]
+        ]);
+    }
+
+    public function transactionSkipQueueNumber(Request $request, int $queueNumber):mixed
+    {
+        return $this->asyncRequest([
+            [
+                'method' => 'PATCH',
+                'url' => self::ASQ_T_QUEUE_BASE_URL . "/skip/{$queueNumber}",
                 'headers' => [
                     'Authorization' => "Bearer {$request->bearerToken()}"
                 ],

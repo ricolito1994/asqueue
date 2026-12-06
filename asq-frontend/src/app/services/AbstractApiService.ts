@@ -97,6 +97,7 @@ export abstract class AbstractApiService implements HTTPRequestableInterface
             get     : this.apiClient.get.bind(this.apiClient),
             post    : this.apiClient.post.bind(this.apiClient),
             patch   : this.apiClient.patch.bind(this.apiClient),
+            put     : this.apiClient.put.bind(this.apiClient),
             delete  : this.apiClient.delete.bind(this.apiClient),
         };
     }
@@ -282,6 +283,10 @@ export abstract class AbstractApiService implements HTTPRequestableInterface
 
     public patch <T = any> (url: string, data?:any, config?: any) : Promise<AxiosResponse <T>> {
         return this.apiClient.patch(url, data, config)
+    }
+
+    public put <T = any> (url: string, data?:any, config?: any) : Promise<AxiosResponse <T>> {
+        return this.apiClient.put(url, data, config)
     }
 
     public delete <T = any> (url: string, config?: any) : Promise<AxiosResponse <T>> {
