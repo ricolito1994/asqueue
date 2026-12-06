@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Middleware\JwtMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\HandleCors;
-use App\Http\Middleware\JwtMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,13 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
 
         $middleware->use([
-            HandleCors::class
+            HandleCors::class,
         ]);
 
         $middleware->trustProxies(at: '*');
 
         $middleware->validateCsrfTokens(except: [
-            'queue/*'
+            'queue/*',
         ]);
 
         $middleware->alias([

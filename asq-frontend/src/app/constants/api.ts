@@ -81,15 +81,25 @@ const QUEUE_MANAGER: Object = {
     'concerns' : (page: Number): HTTPEnpointType => ({endpoint: `${BASE_URL}/queue/concerns?page=${page}`,  req: "get"}),
     'window-assigned-to' : (userId: Number): HTTPEnpointType => ({endpoint: `${BASE_URL}/queue/windows/assignedto/${userId}`,  req: "get"}),
 
-    'process-queue-number'  : ():   HTTPEnpointType => ({endpoint: `${BASE_URL}/queue/transaction/process`,req: "post"}),
-    'recall-queue-number'  : (queueNumber: number):   HTTPEnpointType => ({endpoint: `${BASE_URL}/queue/transaction/recall/${queueNumber}`,req: "get"}),
-
-    
+    'process-queue-number'  : (queueNumber: number):   HTTPEnpointType => ({endpoint: `${BASE_URL}/queue/transaction/process/${queueNumber}`,req: "post"}),
+    'recall-queue-number'  : (queueNumber: number):   HTTPEnpointType => ({endpoint: `${BASE_URL}/queue/transaction/recall/${queueNumber}`, req: "get"}),
+    'skip-queue-number' : (queueNumber: number):   HTTPEnpointType => ({endpoint: `${BASE_URL}/queue/transaction/skip/${queueNumber}`, req: "patch"}),
 }
+
+const ONE_QUEUE_MANAGER = {
+    'student' : {
+        'create' : ():  HTTPEnpointType => ({endpoint: `${BASE_URL}/onequeue/student`,  req: "post"}),
+        'find-student'   : (): HTTPEnpointType => ({endpoint: `${BASE_URL}/onequeue/student/find-student`,  req: "get"}),
+        "find-student-by-enrollment-number"  : (): HTTPEnpointType => ({endpoint: `${BASE_URL}/onequeue/student/find-by-enrollment-number`,  req: "get"}),
+        'continue-enrollment' : (studentId: number, stepId: number): HTTPEnpointType => ({endpoint: `${BASE_URL}/onequeue/student/continue-enrollment/${studentId}/${stepId}`,  req: "patch"}),
+    }
+}
+
 
 export { 
     AUTH,
     QUEUE_MANAGER,
     LOG,
-    USER
+    USER,
+    ONE_QUEUE_MANAGER,
 };

@@ -52,9 +52,9 @@ class UpdateQueueNumberEvent implements ShouldBroadcast, ShouldQueue
     {
         $clientNumber = $this->params['queue_number'];
         $window = $this->params['window']['name'];
-
+        $customer = isset($this->params['enrollment_detail']) ? $this->params['enrollment_detail'] : $clientNumber;
         return [
-            'message' => "Customer number {$clientNumber} please proceed to {$window}",
+            'message' => "Customer {$customer} please proceed to {$window}",
             'data' => $this->params
         ];
     }

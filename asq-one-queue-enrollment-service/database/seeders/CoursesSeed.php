@@ -22,7 +22,7 @@ class CoursesSeed extends Seeder
             ],
             [
                 'course' => 'BS Marine Engineering',
-                'course_code' => 'BS MAR-E',
+                'course_code' => 'BSME',
                 'company_id' => 1,
                 'college_id' => 1,
             ]

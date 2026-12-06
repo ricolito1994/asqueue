@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group([
     'prefix' => 'queue',
-    'namespace' => 'App\Http\Controllers'
+    'namespace' => 'App\Http\Controllers',
 ], function () {
 
     Route::group([
@@ -14,9 +14,10 @@ Route::group([
         Route::post('', 'TransactionController@create');
 
         Route::group([
-            'middleware' => ['jwt.auth.middleware']
-        ], function(){
-            Route::post('process', 'TransactionController@processQueueNumber');
+            'middleware' => ['jwt.auth.middleware'],
+        ], function () {
+            Route::post('process/{queueNumber}', 'TransactionController@processQueueNumber');
+            Route::patch('skip/{queueNumber}', 'TransactionController@skipQueueNumber');
             Route::get('recall/{queueNumber}', 'TransactionController@recallQueueNumber');
         });
     });
@@ -39,12 +40,11 @@ Route::group([
     ], function () {
         Route::post('', 'QueueSessionController@create');
         Route::group([
-            'middleware' => ['jwt.auth.middleware']
-        ], function(){
+            'middleware' => ['jwt.auth.middleware'],
+        ], function () {
             Route::get('', 'QueueSessionController@index');
             Route::patch('{session}', 'QueueSessionController@update');
         });
     });
-
 
 });

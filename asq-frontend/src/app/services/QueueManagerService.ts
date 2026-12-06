@@ -60,9 +60,18 @@ export class QueueManagerService extends AbstractApiService
         }
     }
 
-    async processQueueNumber <T=any> (data: any, config?: any) {
+    async processQueueNumber <T=any> (queueNumber: number, data: any, config?: any) {
         try {
-            let response = await this.requestV2<T>(this.queueManager['process-queue-number'](), data, config);
+            let response = await this.requestV2<T>(this.queueManager['process-queue-number'](queueNumber), data, config);
+            return response?.data
+        } catch (e: any) {
+            throw e;
+        }
+    }
+
+    async skipQueueNumber <T=any> (queueNumber: number, data: any, config?: any) {
+         try {
+            let response = await this.requestV2<T>(this.queueManager['skip-queue-number'](queueNumber), data, config);
             return response?.data
         } catch (e: any) {
             throw e;

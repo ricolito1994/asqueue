@@ -25,13 +25,19 @@ class StudentEnrollmentNumberRequest extends FormRequest
                 'bail',
                 $isRequired ? 'required' : 'nullable',
                 'string',
-                'max:28',
                 function(string $attribute, mixed $value, Closure $fail) {
                     if (! preg_match('/^[A-Z0-9]{2,10}-[A-Z0-9]{2,15}-\d{3}-\d{3}-\d{4}-\d{6}$/', $value)) {
                         $fail("Invalid student code.");
                     }
                 }
             ],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'student_enrollment_number' => 'student enrollment number'
         ];
     }
 }

@@ -39,35 +39,24 @@ const QueueDisplayV2: React.FC<any> = (): React.ReactElement => {
     () => new QueueManagerService(null),
     [],
   );
-
   const defaultDate = dayjs();
   const fromDate = defaultDate;
   const toDate = defaultDate;
-
   const sock = useEcho();
   const tts = useRef<any>(new TTSService());
   const [department, setDepartment] = useState<any>({});
-
   const authService = useRef(new AuthenticationService(null));
-
   const [waitingList, setWaitingList] = useState<any[]>([]);
-
-  const [isUpdateWaitingList, setIsUpdateWaitingList] =
-    useState<boolean>(false);
-
+  const [isUpdateWaitingList, setIsUpdateWaitingList] = useState<boolean>(false);
   const { enqueue } = useQueue({
     options: {
       delay: 1000,
     },
   });
-
   useEffect(() => {
     let windowChannelUri = `window.update.department.${departmentId}.company.${companyId}`;
-
     let userActiveChannelUri = `update.user.active.department.${departmentId}.company.${companyId}`;
-
     let windowChannel = sock.channel(windowChannelUri);
-
     let userActiveChannel = sock.channel(userActiveChannelUri);
 
     windowChannel.listen(".window.update-queue-number", (e: any) => {
@@ -96,7 +85,6 @@ const QueueDisplayV2: React.FC<any> = (): React.ReactElement => {
     });
 
     windowChannel.listen(".window.recall-queue-number", (e: any) => {
-      console.log(e);
       e["cb"] = async () => {
         return new Promise<void>(async (resolve, reject) => {
           try {
@@ -176,12 +164,19 @@ const QueueDisplayV2: React.FC<any> = (): React.ReactElement => {
             per_page: 8,
             from_date: !fromDate ? null : fromDate.format("YYYY-MM-DD"),
             to_date: !toDate ? null : toDate.format("YYYY-MM-DD"),
+            status: 'all',
           },
         },
       );
 
       setIsUpdateWaitingList(false);
-      setWaitingList(waitingList?.data);
+      setWaitingList(waitingList?.data.map(
+        (queue: any) => ({
+          ...waitingList?.data,
+          "queueNumber" : queue.queue_number,
+          "queueEnrollmentDetail" : queue.enrollment_detail
+        })
+      ));
     };
 
     fetchWaitingList();
@@ -220,7 +215,7 @@ const QueueDisplayV2: React.FC<any> = (): React.ReactElement => {
     <div className="h-screen w-screen p-6 overflow-hidden relative">
       {/* Main container with 16:9 aspect ratio maintained */}
       <div className="h-full w-full max-w-480 max-h-270 mx-auto">
-        <div className="h-full grid grid-cols-[50%_50%] gap-6">
+        <div className="h-full grid grid-cols-[55%_45%] gap-6">
           {/* Left Column - Queue Information */}
           <div className="flex flex-col gap-6 min-h-0">
             {/* Now Serving - Large display */}
@@ -249,7 +244,7 @@ const QueueDisplayV2: React.FC<any> = (): React.ReactElement => {
 
             {/* Waiting List */}
             <WaitingList
-              queueNumbers={waitingList.map((queue) => queue.queue_number)}
+              queueNumbers={waitingList}
             />
           </div>
 

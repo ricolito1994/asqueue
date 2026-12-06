@@ -118,7 +118,7 @@ const Dashboard : React.FC <any> = ({}) : React.ReactElement => {
                 //     params = {...params, is_priority: isPriority}
                 // }
 
-                let res = await qm.current.processQueueNumber(params)
+                let res = await qm.current.processQueueNumber(params, null)
                 
                 setCurrentQueueNum(res?.queue_number)
                 setCurrentConcernName(res?.concern.name)

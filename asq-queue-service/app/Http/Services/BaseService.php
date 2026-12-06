@@ -2,20 +2,21 @@
 
 namespace App\Http\Services;
 
-use Throwable;
-use GuzzleHttp\Client;
-use GuzzleHttp\Pool;
-use GuzzleHttp\Exception\RequestException;
 use App\Exceptions\ServiceException;
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Pool;
+use Throwable;
 
 class BaseService
 {
     public Client $client;
 
-    public function __construct() 
+    public function __construct()
     {
         $this->client = new Client;
     }
+
     //
     public function asyncRequest(array $requestData): array
     {
@@ -30,17 +31,17 @@ class BaseService
                 $requestData[0]['options']
             );
         }
-        
+
         // assign to pool for multiple async request
         $request = function () use ($requestData) {
-            foreach ($requestData as $key => $req):
+            foreach ($requestData as $key => $req) {
                 yield $key => $this->asyncMethods(
                     $req['method'],
                     $req['url'],
                     $req['headers'],
                     $req['options']
                 );
-            endforeach;
+            }
         };
 
         $pool = new Pool($client, $request(), [
@@ -56,17 +57,17 @@ class BaseService
                     $response[$key] = json_decode($contents, true);
                 } else {
                     $response[$key] = [
-                        'message' => "Failed",
+                        'message' => 'Failed',
                         'reason' => $e->getMessage(),
                         'success' => false,
                     ];
                 }
-            }
+            },
         ]);
-        
+
         try {
             $pool->promise()->wait();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->respondToError($e);
         }
 
@@ -76,24 +77,24 @@ class BaseService
     }
 
     protected function singleAsyncRequest(
-        $method, 
-        $url, 
-        $headers, 
+        $method,
+        $url,
+        $headers,
         $options
     ): mixed {
         try {
             $promise = $this->asyncMethods(
-                $method, 
-                $url, 
-                $headers, 
+                $method,
+                $url,
+                $headers,
                 $options
             );
 
             $res = $promise()->wait();
 
             return [
-                "data" => json_decode($res->getBody()->getContents(), true),
-                "status" => $res->getStatusCode()
+                'data' => json_decode($res->getBody()->getContents(), true),
+                'status' => $res->getStatusCode(),
             ];
         } catch (\Exception $e) {
             $this->respondToError($e);
@@ -101,12 +102,13 @@ class BaseService
     }
 
     protected function asyncMethods(
-        $method, 
-        $url, 
-        $headers, 
+        $method,
+        $url,
+        $headers,
         $options
     ): mixed {
         $client = new Client;
+
         return match ($method) {
             'GET' => function () use ($url, $headers, $options, $client) {
                 return $client->getAsync($url, [
@@ -117,11 +119,17 @@ class BaseService
             'POST' => function () use ($url, $headers, $options, $client) {
                 return $client->postAsync($url, [
                     'headers' => $headers,
-                    'json' => $options
+                    'json' => $options,
                 ]);
             },
             'PUT' => function () use ($url, $headers, $options, $client) {
                 return $client->putAsync($url, [
+                    'headers' => $headers,
+                    'json' => $options,
+                ]);
+            },
+            'PATCH' => function () use ($url, $headers, $options, $client) {
+                return $client->patchAsync($url, [
                     'headers' => $headers,
                     'json' => $options
                 ]);
@@ -129,20 +137,20 @@ class BaseService
             'DELETE' => function () use ($url, $headers, $options, $client) {
                 return $client->deleteAsync($url, [
                     'headers' => $headers,
-                    'json' => $options
+                    'json' => $options,
                 ]);
             }
         };
     }
 
-    protected function respondToError (Throwable $e) 
+    protected function respondToError(Throwable $e)
     {
         $errors = [
-            "message" => "Failed, something went wrong.",
-            "reason" => $e->getMessage(),
-            "success" => false,
+            'message' => 'Failed, something went wrong.',
+            'reason' => $e->getMessage(),
+            'success' => false,
         ];
-        
+
         $errorCode = 500;
 
         $errorMessage = $e->getMessage();
@@ -164,21 +172,20 @@ class BaseService
                 $parsedBody = json_decode($body, true);
             } else {
                 $parsedBody = [
-                    'message' => strip_tags($body)
+                    'message' => strip_tags($body),
                 ];
             }
 
-            
             $errors = $parsedBody ?: [
                 'message' => $body ?: $e->getMessage(),
-                'reason'  => $body ?: $e->getMessage(),
-                'success' => false
+                'reason' => $body ?: $e->getMessage(),
+                'success' => false,
             ];
 
             $errorCode = $statusCode;
-            
-            $errorMessage = 'Service Failed '.  $body ?: $e->getMessage();
-            
+
+            $errorMessage = 'Service Failed '.$body ?: $e->getMessage();
+
         }
 
         throw new ServiceException(
@@ -188,5 +195,4 @@ class BaseService
             $e
         );
     }
-
 }

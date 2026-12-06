@@ -1,8 +1,13 @@
 
-interface WaitingListProps {
-  queueNumbers: string[];
+interface QueueWaitingProps {
+  queueNumber: string,
+  queueEnrollmentDetail?: string,
 }
-const WaitingList: React.FC <WaitingListProps> = ({queueNumbers}): React.ReactElement => {
+
+interface WaitingListProps <T> {
+  queueNumbers: T[];
+}
+const WaitingList: React.FC <WaitingListProps<QueueWaitingProps>> = ({queueNumbers}): React.ReactElement => {
 
   return (
     <div className="rounded-2xl bg-card border border-border p-6">
@@ -47,7 +52,7 @@ const WaitingList: React.FC <WaitingListProps> = ({queueNumbers}): React.ReactEl
       </div> */}
 
       <div className="grid grid-cols-4 gap-3">
-        {queueNumbers.map((number, index) => (
+        {queueNumbers.map((queue, index) => (
           <div
             key={index}
             className={`
@@ -66,8 +71,9 @@ const WaitingList: React.FC <WaitingListProps> = ({queueNumbers}): React.ReactEl
                   : "text-foreground"
               }`}
             >
-              {number}
+              {queue?.queueNumber}
             </span>
+            <div>{queue?.queueEnrollmentDetail ?? ''}</div>
           </div>
         ))}
       </div>

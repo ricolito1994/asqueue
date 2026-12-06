@@ -62,4 +62,24 @@ class StudentController extends Controller
            return $this->processException($e);
         }
     }
+
+    public function continueEnrollment(Request $request, int $studentId, int $stepId): JsonResponse|Response
+    {
+        try {
+            $res = $this->student->continueEnrollment($request, $studentId, $stepId);
+            return response()->json($res['data'] ?? $res);
+        } catch (\Exception $e) {
+           return $this->processException($e);
+        }
+    }
+
+    public function doneEnrollment(Request $request, int $studentId): JsonResponse|Response
+    {
+        try {
+            $res = $this->student->doneEnrollment($request, $studentId);
+            return response()->json($res['data'] ?? $res);
+        } catch (\Exception $e) {
+           return $this->processException($e);
+        }
+    }
 }

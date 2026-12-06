@@ -35,10 +35,10 @@ class GateQueueController extends Controller
         }
     }
 
-    public function transactionProcessQueueNumber(Request $request): Response|JsonResponse
+    public function transactionProcessQueueNumber(Request $request, int $queueNumber): Response|JsonResponse
     {
         try {
-            $res = $this->queueService->transactionProcessQueueNumber($request);
+            $res = $this->queueService->transactionProcessQueueNumber($request, $queueNumber);
             return response()->json($res['data'] ?? $res);
         } catch (\Exception $e) {
             return $this->processException($e);
@@ -49,6 +49,16 @@ class GateQueueController extends Controller
     {
         try {
             $res = $this->queueService->transactionRecallQueueNumber($request, $queueNumber);
+            return response()->json($res['data'] ?? $res);
+        } catch (\Exception $e) {
+            return $this->processException($e);
+        }
+    }
+
+    public function transactionSkipQueueNumber(Request $request, int $queueNumber): Response|JsonResponse
+    {
+        try {
+            $res = $this->queueService->transactionSkipQueueNumber($request, $queueNumber);
             return response()->json($res['data'] ?? $res);
         } catch (\Exception $e) {
             return $this->processException($e);

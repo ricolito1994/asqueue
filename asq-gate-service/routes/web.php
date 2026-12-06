@@ -54,8 +54,9 @@ Route::group([
         ],function () {
             Route::get('', 'GateQueueController@transactionIndex');
             Route::post('', 'GateQueueController@transactionCreate');
-            Route::post('process', 'GateQueueController@transactionProcessQueueNumber');
+            Route::post('process/{queueNumber}', 'GateQueueController@transactionProcessQueueNumber');
             Route::get('recall/{queueNumber}', 'GateQueueController@transactionRecallQueueNumber');
+            Route::patch('skip/{queueNumber}', 'GateQueueController@transactionSkipQueueNumber');
         });
         Route::group([
             'prefix' => 'concerns'
@@ -90,6 +91,8 @@ Route::group([
             Route::post('create-confirm', 'StudentController@createConfirm');
             Route::get('find-student', 'StudentController@findStudent');
             Route::get('find-by-enrollment-number', 'StudentController@findByEnrollmentNumber');
+            Route::patch('continue-enrollment/{studentId}/{stepId}', 'StudentController@continueEnrollment');
+            Route::patch('done-enrollment/{studentId}', 'StudentController@doneEnrollment');
         });
 
         Route::group([

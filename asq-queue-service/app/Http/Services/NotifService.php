@@ -4,74 +4,73 @@ namespace App\Http\Services;
 
 use Illuminate\Http\Request;
 
-class NotifService extends BaseService 
+class NotifService extends BaseService
 {
     const QUEUE_NOTIF_MICROSERVICE_URL = 'http://asq-nginx/notif/queue';
 
     const QUEUE_NOTIF_MICROSERVICE_URL_UNGROUPED = 'http://asq-nginx/notif';
- 
-    public function processNextQueueNumber (Request $request): array
+
+    public function processNextQueueNumber(Request $request): array
     {
         return $this->asyncRequest([
             [
                 'method' => 'POST',
-                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL . "/process",
+                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL.'/process',
                 'headers' => [
-                    'Authorization' => "Bearer {$request->bearerToken()}"
+                    'Authorization' => "Bearer {$request->bearerToken()}",
                 ],
-                'options' => ($request->all())
-            ]
+                'options' => ($request->all()),
+            ],
         ]);
     }
 
-    public function recallQueueNumber (Request $request, int $queueNumber): array
+    public function recallQueueNumber(Request $request, int $queueNumber): array
     {
         return $this->asyncRequest([
             [
                 'method' => 'GET',
-                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL . "/recall/{$queueNumber}",
+                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL."/recall/{$queueNumber}",
                 'headers' => [
-                    'Authorization' => "Bearer {$request->bearerToken()}"
+                    'Authorization' => "Bearer {$request->bearerToken()}",
                 ],
-                'options' => ($request->all())
-            ]
+                'options' => ($request->all()),
+            ],
         ]);
     }
 
-    public function updateQueList (Request $request, int $windowId, int $companyId): array
+    public function updateQueueList(Request $request, int $windowId, int $companyId): array
     {
         return $this->asyncRequest([
             [
                 'method' => 'GET',
-                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL_UNGROUPED . "/update-queue-list/{$windowId}/company/{$companyId}",
+                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL_UNGROUPED."/update-queue-list/{$windowId}/company/{$companyId}",
                 'headers' => [
-                    'Authorization' => "Bearer {$request->bearerToken()}"
+                    'Authorization' => "Bearer {$request->bearerToken()}",
                 ],
-                'options' => ($request->all())
-            ]
+                'options' => ($request->all()),
+            ],
         ]);
     }
 
-    public function updateQueueListV2 (Request $request, int $windowId, int $companyId): array 
+    public function updateQueueListV2(Request $request, int $windowId, int $companyId): array
     {
         return $this->asyncRequest([
             [
                 'method' => 'POST',
-                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL . "/process",
+                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL.'/process',
                 'headers' => [
-                    'Authorization' => "Bearer {$request->bearerToken()}"
+                    'Authorization' => "Bearer {$request->bearerToken()}",
                 ],
-                'options' => ($request->all())
+                'options' => ($request->all()),
             ],
             [
                 'method' => 'GET',
-                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL_UNGROUPED . "/update-queue-list/{$windowId}/company/{$companyId}",
+                'url' => self::QUEUE_NOTIF_MICROSERVICE_URL_UNGROUPED."/update-queue-list/{$windowId}/company/{$companyId}",
                 'headers' => [
-                    'Authorization' => "Bearer {$request->bearerToken()}"
+                    'Authorization' => "Bearer {$request->bearerToken()}",
                 ],
-                'options' => ($request->all())
-            ]
+                'options' => ($request->all()),
+            ],
         ]);
     }
-
 }

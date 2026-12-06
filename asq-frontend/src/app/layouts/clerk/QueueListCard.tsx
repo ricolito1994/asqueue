@@ -1,23 +1,21 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 
 import AsDataTable from "@components/commons/AsDataTable";
+import ASToggleButton from "@components/commons/ASToggleButton";
 import { PaginationMeta } from "@components/commons/AsDataTable/types";
 import { ColumnDef } from "@tanstack/react-table";
-
 import { QueueManagerService } from "@services/QueueManagerService";
-
 import { AppContext } from "@context/AppContext";
-
 import dayjs from 'dayjs';
-
 import useEcho from "@hooks/useEcho";
-
 import useQueue from "@hooks/useQueue"
 
 type QueueRow = {
   queue_number: number;
   status: string;
   process_end_at: string | null;
+  enrollment_detail?: any,
+  service? : any,
   concern: {
     name: string;
   };
@@ -31,6 +29,10 @@ const columns: ColumnDef<QueueRow>[] = [
   {
     accessorKey: "concern.name",
     header: "Service",
+    cell: ({ row }) => {
+      const data = row.original;
+      return `${data?.enrollment_detail ?? ''} ${data.concern.name }`;
+    }
   },
   {
     accessorKey: "status",
@@ -42,7 +44,11 @@ const columns: ColumnDef<QueueRow>[] = [
   },
 ];
 
-const QueueListCard: React.FC<any> = (): React.ReactElement => {
+const QueueListCard: React.FC<any> = ({
+  currentQueueNumber,
+  setIsEnrollment,
+  isEnrollment,
+}): React.ReactElement => {
   const sock = useEcho();
 
   const { enqueue } = useQueue({
@@ -53,14 +59,10 @@ const QueueListCard: React.FC<any> = (): React.ReactElement => {
 
   const [queueData, setQueueData] = useState<QueueRow[]>([]);
   const [loading, setLoading] = useState(false);
-
   const { user, userWindow, setUser } = useContext(AppContext);
-
   const [currentPage, setCurrentPage] = useState(1);
-
   const now = dayjs()
   
-
   const [paginationMeta, setPaginationMeta] = useState<PaginationMeta>({
     currentPage: 1,
     perPage: 10,
@@ -75,15 +77,6 @@ const QueueListCard: React.FC<any> = (): React.ReactElement => {
       refresh_token: data.refresh_token,
     }));
   };
-
-  const qm = useRef(
-    new QueueManagerService(
-      user?.access_token ?? null,
-      null,
-      user?.refresh_token,
-      onRefreshToken,
-    ),
-  );
 
   const fetchQueueLogsService = useRef(
     new QueueManagerService(
@@ -107,10 +100,10 @@ const QueueListCard: React.FC<any> = (): React.ReactElement => {
             department_id: user?.user?.department_id,
             window_id: userWindow?.id,
             status: "all",
-
+            // is_enrollment: isEnrollment || null,
             from_date: now.format("YYYY-MM-DD"),
             to_date: now.format("YYYY-MM-DD"),
-        },
+          },
         },
       );
 
@@ -128,11 +121,23 @@ const QueueListCard: React.FC<any> = (): React.ReactElement => {
     }
   };
 
+const refreshQueueListTablePromise: any = (): Promise<void>  => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      // implement your logic to update queuelist here
+      await fetchQueue()
+      resolve();
+    } catch (e) {
+      console.error(e)
+      reject(e)
+    }
+  })
+}
+
 useEffect(() => {
   if (!userWindow?.id) return;
-
   fetchQueue();
-}, [currentPage, userWindow?.id]);
+}, [currentPage, userWindow?.id, currentQueueNumber]);
 
 useEffect(() => {
   const channel = `dashboard.update.department.${user?.user?.department_id}.company.${user?.user?.company_id}`;
@@ -141,16 +146,7 @@ useEffect(() => {
 
   dashboardChannel.listen('UpdateQueueListEvent', (e:any) => {
     e['cb'] = (): Promise <void> => {
-      return new Promise(async(resolve, reject) => {
-        try {
-          // implement your logic to update queuelist here
-          await fetchQueue()
-          resolve();
-        } catch (e) {
-          console.error(e)
-          reject(e)
-        }
-      })
+      return refreshQueueListTablePromise()
     }
     enqueue(e)
   })
@@ -178,6 +174,18 @@ useEffect(() => {
 
       {/* Table */}
       <div className="rounded-md overflow-hidden p-4">
+        <div className="flex justify mb-4">
+          <ASToggleButton
+            labelOn="Enrollment Only"
+            labelOff="Normal Queue Only"
+            onValue={isEnrollment}
+            display="right"
+            setOnValue={(value) => {
+              setIsEnrollment(value);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
         <AsDataTable
           data={queueData}
           columns={columns}

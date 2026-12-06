@@ -5,36 +5,26 @@ import React, {
     useContext
 }
 from 'react';
-
 import { AppContext } from '@context/AppContext';
-
 import { ArrowRightToLine, Megaphone } from "lucide-react";
-
 import { notification } from "antd";
-
 import { useClock } from "@hooks/useClock";
-
 import { QueueManagerService } from '@services/QueueManagerService';
-
 import AsConfirmModal from '@/app/components/modals/AsConfirmModal';
 import ConfirmDialog from '@components/commons/ConfirmDialog';
 
-const NowServingCard: React.FC<any> = (): React.ReactElement => {
+const NowServingCard: React.FC<any> = ({
+  setCurrentQueueNumber,
+  isEnrollment
+}): React.ReactElement => {
 
   const t = useClock();
-
   const [api, contextHolder] = notification.useNotification();
-
   const [currentQueueNum, setCurrentQueueNum] = useState<number>(0);
-
   const [currentConcernName, setCurrentConcernName] = useState<any>("");
-
   const [isOpenRecallModal, setIsOpenRecallModal] = useState<boolean>(false)
-
   const [isPriority, setIsPriority] = useState<boolean>(false)
-
   const [isOpenPriorityQueueActionModal, setIsOpenPriorityQueueActionModal] = useState<boolean>(false)
-
   const [isQueueListLoading, setIsQueueListLoading] = useState<boolean>(true)
 
     const onRefreshToken = (data: any) => {
@@ -46,68 +36,119 @@ const NowServingCard: React.FC<any> = (): React.ReactElement => {
     }
 
   const {
-        user,
-        userWindow,
-        setUser
-    } = useContext(AppContext)
+    user,
+    userWindow,
+    setUser
+  } = useContext(AppContext)
 
-    const qm = useRef(new QueueManagerService(
-        user?.access_token ?? null,
-        null,
-        user?.refresh_token,
-        onRefreshToken
-    ));
+  const qm = useRef(new QueueManagerService(
+    user?.access_token ?? null,
+    null,
+    user?.refresh_token,
+    onRefreshToken
+  ));
 
-   const processNextQueueNumber = async (
-          next: boolean = true,
-          isPriority: boolean = false
-      ) => {
-          try {
-              if (next) {
-                  let params: any = {
-                      "company_id" : user?.user?.company_id,
-                      "department_id": user?.user?.department_id,
-                      "window_id" : userWindow?.id,
-                      "is_priority" : isPriority
-                  };
+  const processNextQueueNumber = async (
+    next: boolean = true,
+    isPriority: boolean = false
+  ) => {
+    try {
+      if (next) {
+        let params: any = {
+          "company_id" : user?.user?.company_id,
+          "department_id": user?.user?.department_id,
+          "window_id" : userWindow?.id,
+          "is_priority" : isPriority,
+          "is_enrollment" : isEnrollment || null,
+        };
 
-                  let res = await qm.current.processQueueNumber(params)
+        let res = await qm.current.processQueueNumber(currentQueueNum ?? 0, params)
 
-                  setCurrentQueueNum(res?.queue_number)
-                  setCurrentConcernName(res?.concern.name)
-                  setIsPriority(res?.is_priority)
-              } else {
-                  await qm.current.recallQueueNumber(currentQueueNum, null, {
-                      params : {
-                          "company_id" : user?.user?.company_id,
-                          "department_id": user?.user?.department_id,
-                          "window_id" : userWindow.id
-                      }
-                  })
-              }
-
-              api.open({
-                  title: "Success",
-                  description: "success",
-                  type: 'success'
-              })
-
-          } catch (e: any) {
-              if (e.response) {
-                  api.open({
-                      title: e.response.data.message,
-                      description: e.response.data.reason,
-                      type: 'error'
-                  })
-              } else {
-                  console.error(e)
-              }
-          } finally {
-              setIsOpenRecallModal(false)
-              setIsOpenPriorityQueueActionModal(false)
-              setIsQueueListLoading(true)
+        setCurrentQueueNum(res?.queue_number)
+        setCurrentQueueNumber(res?.queue_number)
+        setCurrentConcernName(res?.concern.name)
+        setIsPriority(res?.is_priority)
+      } else {
+        await qm.current.recallQueueNumber(currentQueueNum, null, {
+          params : {
+            "company_id" : user?.user?.company_id,
+            "department_id": user?.user?.department_id,
+            "window_id" : userWindow.id
           }
+        })
       }
+
+      api.open({
+        title: "Success",
+        description: "success",
+        type: 'success'
+      })
+    } catch (e: any) {
+      if (e.response) {
+        api.open({
+          title: e.response.data.message,
+          description: e.response.data.reason,
+          type: 'error'
+        })
+      } else {
+        console.error(e)
+      }
+    } finally {
+      setIsOpenRecallModal(false)
+      setIsOpenPriorityQueueActionModal(false)
+      setIsQueueListLoading(true)
+    }
+  }
+
+  const skipQueueNumber = async (
+    next: boolean = true,
+    isPriority: boolean = false
+  ) => {
+    try {
+      let params: any = {
+        "company_id" : user?.user?.company_id,
+        "department_id": user?.user?.department_id,
+        "window_id" : userWindow?.id,
+        "is_priority" : isPriority,
+        "is_enrollment" : isEnrollment || null,
+      };
+
+      if (typeof currentQueueNum === 'undefined' || currentQueueNum == 0) {
+        api.open({
+          title: 'Error: Cannot skip this queue number',
+          description: '',
+          type: 'error'
+        });
+        return;
+      }
+
+      let res = await qm.current.skipQueueNumber(currentQueueNum, params)
+      setCurrentQueueNum(res?.queue_number)
+      setCurrentQueueNumber(res?.queue_number)
+      setCurrentConcernName(res?.concern.name)
+      setIsPriority(res?.is_priority)
+
+      api.open({
+        title: "Success",
+        description: "success",
+        type: 'success'
+      })
+    } catch (e: any) {
+      if (e.response) {
+        api.open({
+          title: e.response.data.message,
+          description: e.response.data.reason,
+          type: 'error'
+        })
+      } else {
+        console.error(e)
+      }
+    } finally {
+      setIsOpenRecallModal(false)
+      setIsOpenPriorityQueueActionModal(false)
+      setIsQueueListLoading(true)
+    }
+  }
 
   useEffect (() => {
     const fetchCurrentQueueNumber = async () => {
@@ -119,7 +160,7 @@ const NowServingCard: React.FC<any> = (): React.ReactElement => {
           }
         })
         setCurrentQueueNum(queueNumObject?.transactions[0]?.queue_number ?? 0)
-        setCurrentConcernName(queueNumObject?.transactions[0]?.concern.name ?? '  ')
+        setCurrentConcernName(queueNumObject?.transactions[0]?.concern.name ?? '')
       } catch (e:any) {
         console.error(e)
       }
@@ -177,6 +218,13 @@ const NowServingCard: React.FC<any> = (): React.ReactElement => {
         >
           <ArrowRightToLine />
           Next Queue Number
+        </button>
+        <button
+          className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-[13px] font-medium py-3 rounded-lg transition-colors"
+          onClick={() => skipQueueNumber(true, false)}
+        >
+          <ArrowRightToLine />
+          Skip Queue Number
         </button>
         <button
           className="flex-1 flex items-center justify-center gap-2 bg-white hover:bg-[#f0f4fa] active:scale-[0.98] text-blue-600 text-[13px] font-medium py-3 rounded-lg border border-blue-600 transition-colors"

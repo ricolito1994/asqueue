@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Concern;
+use Illuminate\Database\Seeder;
 
 class ConcernSeed extends Seeder
 {
@@ -29,8 +28,8 @@ class ConcernSeed extends Seeder
                 'department_id' => 1,
             ],
             [
-                'name' => 'Enrolment',
-                'description' => 'Various enrolment services.',
+                'name' => 'Enrollment',
+                'description' => 'Various Enrollment services.',
                 'company_id' => 1,
                 'department_id' => 1,
             ],
@@ -67,8 +66,8 @@ class ConcernSeed extends Seeder
                 'department_id' => 2,
             ],
             [
-                'name' => 'Enrolment',
-                'description' => 'Various enrolment services.',
+                'name' => 'Enrollment',
+                'description' => 'Various Enrollment services.',
                 'company_id' => 1,
                 'department_id' => 2,
             ],
@@ -94,38 +93,94 @@ class ConcernSeed extends Seeder
             // accounting
             [
                 'name' => 'Payment',
-                'description' => 'Various enrolment services.',
+                'description' => 'Various Accounting services.',
                 'company_id' => 1,
                 'department_id' => 3,
             ],
             [
                 'name' => 'Statement Of Accounts',
-                'description' => 'Various enrolment services.',
+                'description' => 'Check student balances.',
                 'company_id' => 1,
                 'department_id' => 3,
             ],
             [
-                'name' => 'Enrolment',
-                'description' => 'Various enrolment services.',
+                'name' => 'Enrollment',
+                'description' => 'Enrollment payment services.',
                 'company_id' => 1,
                 'department_id' => 3,
             ],
             [
                 'name' => 'Other Payments',
-                'description' => 'Various enrolment services.',
+                'description' => 'Various Accounting services.',
                 'company_id' => 1,
                 'department_id' => 3,
             ],
             [
                 'name' => 'Clearance',
-                'description' => 'Various enrolment services.',
+                'description' => 'Clear if no balance.',
                 'company_id' => 1,
                 'department_id' => 3,
             ],
+
+            // Guidance
+            [
+                'name' => 'Guidance Service 1',
+                'description' => 'Various Guidance services.',
+                'company_id' => 1,
+                'department_id' => 4,
+            ],
+            [
+                'name' => 'Enrollment',
+                'description' => 'For Enrollment',
+                'company_id' => 1,
+                'department_id' => 4,
+            ],
+
+            // clinic
+            [
+                'name' => 'Check Up',
+                'description' => 'Health Checkup',
+                'company_id' => 1,
+                'department_id' => 5,
+            ],
+            [
+                'name' => 'Enrollment',
+                'description' => 'For Enrollment',
+                'company_id' => 1,
+                'department_id' => 5,
+            ],
+
+            // NROTC
+            [
+                'name' => 'NROTC Service',
+                'description' => 'NROTC Various Services',
+                'company_id' => 1,
+                'department_id' => 6,
+            ],
+            [
+                'name' => 'Enrollment',
+                'description' => 'For Enrollment',
+                'company_id' => 1,
+                'department_id' => 6,
+            ],
+
+            // MIS
+            [
+                'name' => 'MIS',
+                'description' => 'MIS Various Services',
+                'company_id' => 1,
+                'department_id' => 7,
+            ],
+            [
+                'name' => 'Enrollment',
+                'description' => 'For Enrollment',
+                'company_id' => 1,
+                'department_id' => 7,
+            ],
         ];
 
-        foreach ($concernData as $concern):
+        foreach ($concernData as $concern) {
             Concern::create($concern);
-        endforeach;
+        }
     }
 }
